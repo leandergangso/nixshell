@@ -30,7 +30,11 @@ if [ -n "$base" ]; then
         case ":$dev:" in *":$p:"*) continue ;; esac
         dev=${dev:+$dev:}$p
     done
-    export NIXSHELL_PATH="$dev"
+    if [ -n "$dev" ]; then
+        export NIXSHELL_PATH="$dev"
+    else
+        unset NIXSHELL_PATH
+    fi
     PATH=$base
 else
     unset NIXSHELL_PATH
