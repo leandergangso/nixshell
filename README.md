@@ -8,7 +8,7 @@ nixshell [devShell]   # -h: help, -v: version
 
 Use it when you want a Nix dev environment without losing your aliases, prompt, and customizations.
 
-Only bash, zsh, and fish are fully supported. Other shells get plain `nix develop --command <shell>`, without the rc and PATH handling.
+Only bash, zsh, and fish are fully supported: they load your usual interactive rc files (`.bashrc`, `.zshenv`/`.zshrc`, `config.fish`). Other shells get plain `nix develop --command <shell>`, without the rc and PATH handling.
 
 ## Run or Install
 

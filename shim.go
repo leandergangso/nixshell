@@ -48,8 +48,10 @@ func writeShimFile(dir, name string) (string, error) {
 		return "", err
 	}
 	path := filepath.Join(dir, name)
-	err = os.WriteFile(path, []byte(content), 0o600)
-	return path, err
+	if existing, err := os.ReadFile(path); err == nil && string(existing) == content {
+		return path, nil
+	}
+	return path, os.WriteFile(path, []byte(content), 0o600)
 }
 
 func shimDir(kind string) (string, error) {
