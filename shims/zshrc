@@ -15,5 +15,17 @@ if [ -n "$nixshell_real" ] && [ -f "$nixshell_real/.zshrc" ]; then
 fi
 
 export ZDOTDIR=$nixshell_real
-[ -n "$nixshell_path" ] && export PATH="$nixshell_path:$PATH"
-unset NIXSHELL_PATH NIXSHELL_REAL_ZDOTDIR nixshell_dir nixshell_real nixshell_path
+if [ -n "$nixshell_path" ]; then
+    export PATH="$nixshell_path:$PATH"
+    for _nixshell_dir in ${(s.:.)nixshell_path}; do
+        [ -d "$_nixshell_dir" ] || continue
+        for _nixshell_cmd in "$_nixshell_dir"/*(N); do
+            [ -e "$_nixshell_cmd" ] || continue
+            _nixshell_name=${_nixshell_cmd##*/}
+            builtin unalias "$_nixshell_name" 2>/dev/null || true
+            builtin unfunction "$_nixshell_name" 2>/dev/null || true
+        done
+    done
+    builtin hash -r 2>/dev/null || true
+fi
+unset NIXSHELL_PATH NIXSHELL_REAL_ZDOTDIR nixshell_dir nixshell_real nixshell_path _nixshell_dir _nixshell_cmd _nixshell_name
