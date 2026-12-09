@@ -28,4 +28,11 @@ if [ -n "$nixshell_path" ]; then
     done
     builtin hash -r 2>/dev/null || true
 fi
-unset NIXSHELL_PATH NIXSHELL_REAL_ZDOTDIR nixshell_dir nixshell_real nixshell_path _nixshell_dir _nixshell_cmd _nixshell_name
+# Re-apply env vars set/changed by nix develop so they win over rc defaults.
+if [ -n "${NIXSHELL_KEEP_ENV_FILE-}" ] && [ -f "$NIXSHELL_KEEP_ENV_FILE" ]; then
+    _nixshell_keep="$NIXSHELL_KEEP_ENV_FILE"
+    source "$_nixshell_keep"
+    rm -f "$_nixshell_keep" 2>/dev/null || true
+    unset _nixshell_keep
+fi
+unset NIXSHELL_PATH NIXSHELL_REAL_ZDOTDIR NIXSHELL_KEEP_ENV_FILE nixshell_dir nixshell_real nixshell_path _nixshell_dir _nixshell_cmd _nixshell_name

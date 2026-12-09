@@ -7,7 +7,7 @@ if [ -n "${NIXSHELL_PATH-}" ]; then
     for _nixshell_dir in $NIXSHELL_PATH; do
         [ -d "$_nixshell_dir" ] || continue
         for _nixshell_cmd in "$_nixshell_dir"/*; do
-            [ -e "$_nixshell_cmd" ] || continue
+            [ -e "$_nixshell_cmd" ] || [ -L "$_nixshell_cmd" ] || continue
             _nixshell_name=${_nixshell_cmd##*/}
             builtin unalias "$_nixshell_name" 2>/dev/null || true
             builtin unset -f "$_nixshell_name" 2>/dev/null || true
@@ -18,3 +18,11 @@ if [ -n "${NIXSHELL_PATH-}" ]; then
     unset _nixshell_ifs _nixshell_dir _nixshell_cmd _nixshell_name
 fi
 unset NIXSHELL_PATH
+# Re-apply env vars set/changed by nix develop so they win over rc defaults.
+if [ -n "${NIXSHELL_KEEP_ENV_FILE-}" ] && [ -f "$NIXSHELL_KEEP_ENV_FILE" ]; then
+    _nixshell_keep="$NIXSHELL_KEEP_ENV_FILE"
+    . "$_nixshell_keep"
+    rm -f "$_nixshell_keep" 2>/dev/null || true
+    unset _nixshell_keep
+fi
+unset NIXSHELL_KEEP_ENV_FILE

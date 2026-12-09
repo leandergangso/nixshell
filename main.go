@@ -23,11 +23,15 @@ func main() {
 }
 
 func run(args []string) error {
-	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
-		fmt.Fprint(os.Stderr, usageText)
+	if len(args) == 0 {
+		fmt.Fprint(os.Stdout, usageText)
 		return nil
 	}
-	if args[0] == "-v" || args[0] == "--version" {
+	switch args[0] {
+	case "-h", "--help":
+		fmt.Fprint(os.Stdout, usageText)
+		return nil
+	case "-v", "--version":
 		fmt.Printf("nixshell: %s\n", displayVersion())
 		return nil
 	}
